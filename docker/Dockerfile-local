@@ -1,0 +1,29 @@
+# YOLO26-SGGB Dockerfile (基于本地 pytorch 镜像)
+# 用法: docker build -f docker/Dockerfile-local -t yolo26-sggb:latest .
+
+FROM pytorch/pytorch:2.4.0-cuda12.4-cudnn9-runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    MKL_THREADING_LAYER=GNU \
+    OMP_NUM_THREADS=1
+
+WORKDIR /ultralytics
+
+# 第一步：安装 ultralytics 所有依赖（从 PyPI）
+RUN pip install --no-cache-dir ultralytics albumentations
+
+# 第二步：卸载 pip 版 ultralytics，保留依赖
+RUN pip uninstall -y ultralytics
+
+# 第三步：复制本地 SGGB 修改版源码
+COPY . .
+
+# 第四步：editable 安装本地代码（不含 deps，已安装）
+RUN pip install -e . --no-deps
+
+# 验证 SGGB 存在
+RUN python -c "import ultralytics.nn.modules.head as h; assert 'SGGB' in open(h.__file__).read(), 'SGGB NOT FOUND!'; print('SGGB present: True')"
+
+CMD ["/bin/bash"]

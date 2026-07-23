@@ -1,0 +1,12 @@
+# TinyPerson 弱小人员检测数据集
+# 单类 person，用于航拍搜救场景
+# 容器内 datasets_dir=/datasets → path 解析为 /datasets/TinyPerson
+
+path: TinyPerson  # 相对于 datasets_dir
+train: images/train  # 717 张
+val: images/val      # 100 张
+test: images/test    # 681 张 (可选)
+
+# 类别
+names:
+  0: person

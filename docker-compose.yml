@@ -1,0 +1,41 @@
+# ============================================================
+# YOLO26-SGGB Docker 训练环境
+# 用法:
+#   docker compose build          # 构建镜像
+#   docker compose up -d           # 后台启动容器
+#   docker compose exec yolo26 bash  # 进入容器
+#   docker compose down            # 停止容器
+# ============================================================
+
+services:
+  yolo26:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile-local
+    image: yolo26-sggb:latest
+    container_name: yolo26-sggb-train
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      # SGGB 梯度桥接系数，默认 0（关闭=原版）
+      - SGGB_LAMBDA=${SGGB_LAMBDA:-0.0}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      # 挂载源码（可编辑，改动即时生效）
+      - .:/ultralytics
+      # 挂载数据集目录
+      - D:/0-AI-Project/Datasets:/datasets:ro
+      # 挂载输出（训练结果保存到宿主机）
+      - ./runs:/ultralytics/runs
+    working_dir: /ultralytics
+    stdin_open: true
+    tty: true
+    ipc: host
+    # 持久运行，方便反复进出
+    command: ["tail", "-f", "/dev/null"]

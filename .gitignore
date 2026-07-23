@@ -1,0 +1,37 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Training artifacts
+runs/
+wandb/
+*.pt
+*.onnx
+*.engine
+*.tflite
+
+# Data / datasets (keep configs only)
+datasets/
+
+# Environments
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Archives
+*.zip
+*.tar.gz
+
+# Logs
+*.log
