@@ -238,8 +238,8 @@ class Detect(nn.Module):
 
         Supports optional cosine/linear decay schedules via ``SGGB_SCHEDULE`` env var:
 
-        - ``SGGB_SCHEDULE=cosine``: λ(e) = λ_max * 0.5 * (1 + cos(π * e / E_max))
-        - ``SGGB_SCHEDULE=linear``:  λ(e) = λ_max * (1 - e / E_max)
+        - ``SGGB_SCHEDULE=cosine``: λ(e) = λ_max * 0.5 * (1 + cos(π * e / (E_max - 1)))
+        - ``SGGB_SCHEDULE=linear``:  λ(e) = λ_max * (1 - e / (E_max - 1))
         - unset / ``none``:          fixed λ = λ_max
 
         Epoch info is injected externally via ``self._sggb_epoch`` (0-indexed) and
@@ -262,10 +262,11 @@ class Detect(nn.Module):
 
         if schedule in ("cosine", "linear") and epoch is not None and max_epochs:
             e = min(max(0, epoch), max_epochs - 1)
+            last_epoch = max(max_epochs - 1, 1)
             if schedule == "cosine":
-                return lam_max * 0.5 * (1.0 + math.cos(math.pi * e / max_epochs))
+                return lam_max * 0.5 * (1.0 + math.cos(math.pi * e / last_epoch))
             else:
-                return lam_max * (1.0 - e / max_epochs)
+                return lam_max * (1.0 - e / last_epoch)
 
         return lam_max
 

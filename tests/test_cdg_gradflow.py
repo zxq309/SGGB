@@ -99,6 +99,21 @@ def test_cdg_is_noop_without_sggb():
     assert abs(g_cdg - g_base) < 1e-4, f"CDG must be a no-op when SGGB is off ({g_base} vs {g_cdg})"
 
 
+@pytest.mark.parametrize("schedule", ["cosine", "linear"])
+def test_sggb_schedule_hits_exact_endpoints(monkeypatch, schedule):
+    """Scheduled SGGB must start at lambda_max and close exactly at the final epoch."""
+    monkeypatch.setenv("SGGB_LAMBDA", "0.5")
+    monkeypatch.setenv("SGGB_SCHEDULE", schedule)
+    head, _ = _make_head()
+    head._sggb_max_epochs = 100
+
+    head._sggb_epoch = 0
+    assert head._sggb_lambda() == pytest.approx(0.5)
+
+    head._sggb_epoch = 99
+    assert head._sggb_lambda() == pytest.approx(0.0, abs=1e-12)
+
+
 if __name__ == "__main__":
     import sys
 

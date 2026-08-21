@@ -1,150 +1,232 @@
 # SGGB: Scale-Gated Gradient Bridging for Tiny Person Detection in Aerial Imagery
 
-[![Paper](https://img.shields.io/badge/Paper-IEEE%20TGRS-blue)](https://github.com/zxq309/SGGB)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-green)](https://www.python.org/)
+![Status](https://img.shields.io/badge/Status-Submitted%20to%20IEEE%20TGRS-blue)
+[![Python](https://img.shields.io/badge/Python-3.11-green)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4-orange)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-lightgrey)](LICENSE)
 
-Official implementation of **"Scale-Gated Gradient Bridging for Tiny Person Detection in Aerial Imagery"** (submitted to *IEEE Transactions on Geoscience and Remote Sensing*).
+Official implementation of **"Scale-Gated Gradient Bridging for Tiny Person Detection in Aerial Imagery"**, submitted to *IEEE Transactions on Geoscience and Remote Sensing*.
 
 Xiangqing Zhang, Yan Feng, Shun Zhang, Nan Wang, Guohua Lu, and Shaohui Mei
 
----
-
-## 🔥 News
-
-- **[2026-07]** Code release: SGGB / CDG / DAS training-time add-ons for Ultralytics YOLO26, with full reproduction scripts and 40+ training-run protocols.
-
-## 📖 Abstract
-
-End-to-end detectors such as YOLO26 abandon NMS by training a dense one-to-many (o2m) branch jointly with a sparse one-to-one (o2o) branch, yet the o2o head is architecturally forbidden from shaping the shared features it reads at inference. **SGGB (Scale-Gated Gradient Bridging)** opens a *gradient-only* path from the o2o branch back into the shared backbone/neck features — the forward computation graph is bit-identical to the baseline, and a single coefficient λ gates the bridge, so λ = 0 exactly reproduces the stock model. A cosine-decay schedule stabilizes the bridge across input resolutions. Two companion mechanisms (CDG: cross-head gradient deconfliction; DAS: disagreement-adaptive supervision) are included as honest negative-result ablations. On three aerial person-detection benchmarks (TinyPerson, AFO, HERIDAL), SGGB yields consistent gains that are *largest on the tiniest objects* (Tiny1 bin, h < 10 px: **+0.020 AP50**), and a gradient-flow probe verifies the intended 1.45–2.03× gradient amplification on shared features.
-
-## ✨ Highlights
-
-- **Zero inference cost & bit-identical forward pass** — SGGB touches only the backward graph; deployment models are unchanged.
-- **One-knob ablatable design** — `SGGB_LAMBDA=0` exactly reproduces baseline YOLO26 (verified by unit + integration tests).
-- **Gains concentrate where they matter** — improvement is inversely proportional to object size (Tiny1 +0.020 > Tiny2 +0.016 > Small +0.008 > Medium +0.007 AP50).
-- **Honest negative results** — CDG and DAS ablations included; everything is controlled by environment variables, no code edits needed.
-- **Full reproducibility** — 40+ runs, ~260 GPU hours, 3 datasets × 3 seeds, Docker environment and suite scripts provided.
-
-## 🏗️ Method Overview
-
 <p align="center">
-  <img src="assets/overview.png" width="420"/>
+  <img src="assets/teaser.png" width="1000" alt="SGGB concept overview"/>
 </p>
 
-SGGB forks the shared feature pyramid at training time: the o2m branch consumes the original tensors, while the o2o branch consumes a λ-scaled view. Gradients from the o2o loss therefore flow back into the shared features through the bridge with strength λ, letting the inference-time head participate in representation learning. CDG optionally deconflicts the o2m/o2o gradient directions at the shared-feature level (β), and DAS reweights supervision by head disagreement (W).
+## News
 
-## 📊 Results
+- **[2026-08-21]** Synchronized the figures, tables, experimental totals, and documentation with the latest submitted manuscript.
+- **[2026-07-23]** Released the SGGB, CDG, and DAS training-time extensions for Ultralytics YOLO26.
 
-### Cross-dataset generalization (YOLO26-S, imgsz = 1280, 3-seed mean ± σ)
+## Abstract
 
-| Dataset | Train/Val | Baseline mAP50 | + SGGB-cos mAP50 | Δ |
-|---|---|---|---|---|
-| TinyPerson | 717/100 | 0.492 ± 0.004 | 0.495 ± 0.009 | +0.003 |
-| AFO | 1,896/211 | 0.957 ± 0.001 | 0.960 ± 0.002 | +0.003 |
-| HERIDAL | 978/101 | 0.715 ± 0.010 | 0.720 ± 0.006 | +0.005 |
+NMS-free dual-head detectors train a dense one-to-many (o2m) head together with a sparse one-to-one (o2o) head, but the o2o head consumes detached shared features. Its supervision therefore cannot shape the backbone and neck representations used at inference. **Scale-Gated Gradient Bridging (SGGB)** reopens this blocked path with a forward-identical, backward `lambda`-gated feature view. A cosine schedule gradually closes the bridge near convergence. SGGB adds no parameters, no inference cost, and no architectural change; `lambda = 0` exactly recovers the stock detector.
 
-### TinyPerson height-binned AP50 (official protocol, 1280)
+Across **34 training runs (about 200 GPU hours)** on TinyPerson, HERIDAL, and AFO, SGGB improves the end-to-end detector across datasets, resolutions, and seeds. The largest gain occurs on the tiniest TinyPerson bin (`h < 10 px`): **+0.020 AP50 (+4.5% relative)**. Cosine decay reduces run-to-run variance by up to **58%**. CDG and DAS are retained as controlled negative ablations.
 
-| Height bin (px) | n_GT | Baseline | SGGB-cos | Δ |
-|---|---|---|---|---|
-| Tiny1 (h < 10) | 535 | 0.441 | **0.461** | **+0.020** |
-| Tiny2 (10 ≤ h < 20) | 709 | 0.461 | **0.477** | **+0.016** |
-| Small (20 ≤ h < 32) | 369 | 0.462 | **0.470** | +0.008 |
-| Medium (h ≥ 32) | 526 | 0.486 | **0.492** | +0.007 |
-| All | 2,139 | 0.454 | **0.468** | +0.013 |
+## Highlights
 
-### Comparison with detectors under identical protocol (TinyPerson, 1280, seed 0)
+- **Training-only change:** the deployed o2o graph, parameters, and latency are unchanged.
+- **Exact ablation:** all switches off reproduces the stock YOLO26 path.
+- **Tiny-object signature:** gains decrease as object height increases.
+- **Mechanism evidence:** opening the bridge amplifies gradients on shared features by `1.45x-2.03x`.
+- **Transparent negative results:** stronger CDG and DAS do not reliably improve on SGGB alone.
 
-| Model | Params | mAP50 | mAP50-95 |
-|---|---|---|---|
-| YOLOv8-S | 11.1 M | 0.466 | 0.160 |
-| YOLOv10-S | 7.2 M | 0.461 | 0.157 |
-| YOLO26-S (baseline) | 9.5 M | 0.492 | 0.174 |
-| **YOLO26-S + SGGB-cos** | **9.5 M** | **0.500** | **0.179** |
+## Method
 
-### Mechanism verification (gradient-flow probe)
+For each shared pyramid feature `x_i`, SGGB feeds the o2o head
 
-Amplification ratio ‖∇_shared(λ = 0.5)‖ / ‖∇_shared(λ = 0)‖ measured on shared backbone/neck features: **1.45–2.03×** across TinyPerson / AFO / HERIDAL.
+```text
+x_tilde_i = stopgrad(x_i) + lambda * (x_i - stopgrad(x_i))
+```
 
-### Qualitative comparison (baseline vs. +SGGB)
+The forward value equals `x_i`, while the o2o gradient entering shared features is scaled by `lambda`. With the recommended cosine schedule, `lambda` decays from `0.5` to `0` over training.
 
 <p align="center">
-  <img src="assets/detection_compare.jpg" width="900"/>
+  <img src="assets/overview.png" width="650" alt="SGGB gradient bridge and cosine schedule"/>
 </p>
 
-## 📁 Repository Structure
+CDG (`beta`) tests whether conflicting o2m/o2o gradients should be projected, while DAS (`w`) penalizes over-confident o2o predictions relative to the o2m head. The submitted study identifies both as negative controls rather than recommended components.
 
-```
-├── ultralytics/              # YOLO26 source with SGGB/CDG/DAS add-ons
-│   ├── nn/modules/head.py    #   ← SGGB bridge (λ gate, cosine/linear schedule)
-│   ├── utils/cdg.py          #   ← CDG deconfliction (β) + DAS weight (W)
-│   └── engine/trainer.py     #   ← epoch injection for λ schedules
-├── tests/                    # unit + gradient-flow integration tests
-│   ├── test_cdg_math.py
-│   └── test_cdg_gradflow.py
-├── configs/                  # dataset YAMLs (TinyPerson / AFO / HERIDAL)
-├── docker/                   # reproducible training environment
-├── docker-compose.yml
-├── run_dataset_suite.sh      # one-command 3-seed × {baseline, SGGB} suite
-├── gradflow_probe.py         # gradient amplification measurement
-└── RESEARCH_CHANGES.md       # detailed changelog vs. stock Ultralytics
+## Results
+
+### Cross-dataset generalization
+
+YOLO26-S, input size 1280, three-seed mean +/- standard deviation:
+
+| Dataset | Train / val images | Baseline mAP50 | SGGB-cosine mAP50 | Delta |
+|---|---:|---:|---:|---:|
+| TinyPerson | 717 / 100 | 0.492 +/- 0.004 | **0.497 +/- 0.006** | **+0.005** |
+| HERIDAL | 978 / 101 | 0.715 +/- 0.010 | **0.720 +/- 0.006** | **+0.005** |
+| AFO | 1,896 / 211 | 0.957 +/- 0.001 | **0.960 +/- 0.002** | **+0.003** |
+
+### TinyPerson ablation panorama
+
+The bridge is the only component with consistent positive gains. A fixed gate weakens as resolution increases, while the cosine schedule remains stable and produces the largest three-seed gain at 1920.
+
+<p align="center">
+  <img src="assets/ablation_panorama.png" width="1000" alt="SGGB ablation panorama"/>
+</p>
+
+### Official TinyPerson height-binned protocol
+
+Input size 1280, seed 0:
+
+| Height bin | Number of GT | Baseline AP50 | SGGB-cosine AP50 | Delta | Relative gain |
+|---|---:|---:|---:|---:|---:|
+| Tiny1 (`h < 10 px`) | 535 | 0.441 | **0.461** | **+0.020** | **+4.5%** |
+| Tiny2 (`10 <= h < 20 px`) | 709 | 0.461 | **0.477** | **+0.016** | **+3.5%** |
+| Small (`20 <= h < 32 px`) | 369 | 0.462 | **0.470** | +0.008 | +1.7% |
+| Medium (`h >= 32 px`) | 526 | 0.486 | **0.492** | +0.007 | +1.4% |
+| All | 2,139 | 0.454 | **0.468** | +0.013 | +2.9% |
+
+<p align="center">
+  <img src="assets/object_size_gain.png" width="500" alt="Object-size-dependent SGGB gains"/>
+</p>
+
+### Comparison under an identical protocol
+
+TinyPerson validation split, input size 1280:
+
+| Model | Parameters | Seeds | mAP50 | mAP50-95 |
+|---|---:|---:|---:|---:|
+| YOLOv8-S | 11.1 M | 0 | 0.466 | 0.160 |
+| YOLOv10-S | 7.2 M | 0 | 0.461 | 0.157 |
+| YOLO26-S | 9.47 M | 0, 1, 2 | 0.492 +/- 0.004 | 0.174 |
+| **YOLO26-S + SGGB-cosine** | **9.47 M** | **0, 1, 2** | **0.497 +/- 0.006** | **0.176** |
+
+### Mechanism verification
+
+Gradient amplification is measured as the shared-feature gradient norm with `lambda = 0.5` divided by the norm with `lambda = 0`, using identical weights and batches.
+
+| Dataset | Probed weights | Amplification |
+|---|---|---:|
+| TinyPerson | baseline | 1.45x |
+| TinyPerson | SGGB-cosine | 1.50x |
+| HERIDAL | baseline | 1.59x |
+| HERIDAL | SGGB | 1.60x |
+| AFO | baseline | 2.03x |
+| AFO | SGGB-cosine | 1.49x |
+
+<p align="center">
+  <img src="assets/mechanism_evidence.png" width="1000" alt="Layer-wise and spatial gradient evidence"/>
+</p>
+
+### Precision-recall and F1 behavior
+
+<p align="center">
+  <img src="assets/pr_f1_curves.png" width="1000" alt="Precision-recall and F1 curves across datasets"/>
+</p>
+
+### Qualitative comparisons
+
+TinyPerson at 1280 (top two rows) and 1920 (bottom two rows):
+
+<p align="center">
+  <img src="assets/detection_compare.jpg" width="1000" alt="TinyPerson baseline and SGGB detection comparison"/>
+</p>
+
+<details>
+<summary>HERIDAL and AFO comparisons</summary>
+
+<p align="center">
+  <img src="assets/cross_dataset_compare.jpg" width="1000" alt="HERIDAL and AFO baseline and SGGB comparison"/>
+</p>
+
+</details>
+
+<details>
+<summary>Shared failure modes</summary>
+
+SGGB does not solve every appearance bottleneck. Bright scree can still attract low-confidence hypotheses, and dense swimmers in sun-glitter water can remain missed by both models.
+
+<p align="center">
+  <img src="assets/failure_modes.jpg" width="850" alt="Failure modes shared by baseline and SGGB"/>
+</p>
+
+</details>
+
+## Repository structure
+
+```text
+├── ultralytics/              # Ultralytics 8.4.80 with SGGB/CDG/DAS
+│   ├── nn/modules/head.py    # SGGB bridge and lambda schedule
+│   ├── utils/cdg.py          # CDG fork and configuration readers
+│   ├── utils/loss.py         # DAS loss integration
+│   └── engine/trainer.py     # Epoch injection for schedules
+├── tests/
+│   ├── test_cdg_math.py      # Six mathematical/unit tests
+│   └── test_cdg_gradflow.py  # Gradient-flow and schedule endpoint tests
+├── configs/                  # TinyPerson, HERIDAL, and AFO dataset YAMLs
+├── assets/                   # Figures synchronized with the submitted paper
+├── docker/                   # Reproducible environments
+├── run_dataset_suite.sh      # Three-seed baseline/SGGB suite
+├── gradflow_probe.py         # Gradient isolation and amplification probe
+└── RESEARCH_CHANGES.md       # Implementation map and research scope
 ```
 
-## ⚙️ Installation
+## Installation
 
 ```bash
-# Docker (recommended — matches the paper environment)
+# Docker environment used by the paper
 docker compose up -d
 pip install -e .
 
-# Or bare-metal
-conda create -n sggb python=3.11 -y && conda activate sggb
+# Bare metal
+conda create -n sggb python=3.11 -y
+conda activate sggb
 pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu124
 pip install -e .
 ```
 
-## 🚀 Quick Start
+Set the dataset root (for example, `/datasets` in Docker) so that the relative paths in `configs/*.yaml` resolve correctly.
 
-All mechanisms are controlled purely by **environment variables** — no code edits:
+## Quick start
+
+All mechanisms are controlled by environment variables; no source edits are required.
 
 ```bash
-# Baseline (stock YOLO26 — all switches off)
+# Stock baseline
 export SGGB_LAMBDA=0.0 CDG_BETA=0.0 DAS_W=0.0
+unset SGGB_SCHEDULE
 
-# SGGB with fixed λ
-export SGGB_LAMBDA=0.5
-
-# SGGB with cosine decay (recommended; used in the paper)
+# Recommended paper configuration
 export SGGB_LAMBDA=0.5 SGGB_SCHEDULE=cosine
+export CDG_BETA=0.0 DAS_W=0.0
 
-# Optional companions (active only when λ > 0)
-export CDG_BETA=0.25     # cross-head gradient deconfliction
-export DAS_W=0.1         # disagreement-adaptive supervision
-
-# Train exactly like stock Ultralytics
-yolo detect train model=yolo26s.pt data=configs/tinyperson.yaml imgsz=1280 epochs=100 batch=4
+yolo detect train \
+  model=yolo26s.pt \
+  data=configs/tinyperson.yaml \
+  imgsz=1280 epochs=100 batch=4 amp=False
 ```
 
-## 🔁 Reproducing the Paper
+Optional negative controls:
 
 ```bash
-# 3-seed × {baseline, SGGB-cos} suite for one dataset (~6 runs)
-bash run_dataset_suite.sh tinyperson configs/tinyperson.yaml yolo26s.pt 0
-bash run_dataset_suite.sh afo        configs/afo.yaml        yolo26s.pt 0
-bash run_dataset_suite.sh heridal    configs/heridal.yaml    yolo26s.pt 0
-
-# Gradient-flow amplification probe
-python gradflow_probe.py --weights runs/detect/<run>/weights/best.pt
-
-# Sanity checks (all-switches-off == baseline)
-pytest tests/test_cdg_math.py tests/test_cdg_gradflow.py
+export CDG_BETA=0.25  # Cross-head gradient deconfliction
+export DAS_W=0.1      # Disagreement-adaptive supervision
 ```
 
-Protocol: YOLO26-S, COCO-pretrained, AdamW (lr = 0.002, cosine LR), 100 epochs, AMP off, batch 4 (2 at 1920), RTX 4090 24 GB.
+## Reproducing the core experiments
 
-## 📌 Citation
+```bash
+# Three seeds x {baseline, SGGB-cosine} at 1280
+bash run_dataset_suite.sh tinyperson configs/tinyperson.yaml yolo26s.pt 0
+bash run_dataset_suite.sh heridal   configs/heridal.yaml   yolo26s.pt 0
+bash run_dataset_suite.sh afo       configs/afo.yaml       yolo26s.pt 0
+
+# Gradient-flow probe for a trained checkpoint
+python gradflow_probe.py \
+  --weights runs/detect/<run>/weights/best.pt \
+  --data configs/tinyperson.yaml --imgsz 1280 --device 0
+
+# Mathematical and gradient-path checks
+pytest -q tests/test_cdg_math.py tests/test_cdg_gradflow.py
+```
+
+Paper protocol: YOLO26-S initialized from official COCO-pretrained weights; AdamW with learning rate `0.002`; cosine learning-rate schedule; 100 epochs; AMP disabled; batch 4 at 640/1280 and batch 2 at 1920; single RTX 4090 24 GB. The study reports 34 runs and about 200 GPU hours in total.
+
+## Citation
 
 ```bibtex
 @article{zhang2026sggb,
@@ -156,6 +238,6 @@ Protocol: YOLO26-S, COCO-pretrained, AdamW (lr = 0.002, cosine LR), 100 epochs, 
 }
 ```
 
-## 🙏 Acknowledgement & License
+## Acknowledgement and license
 
-This repository is built on [Ultralytics YOLO26](https://github.com/ultralytics/ultralytics) (v8.4.80, editable install). It inherits the **AGPL-3.0** license — see [LICENSE](LICENSE). Datasets: [TinyPerson](https://github.com/ucas-vg/TinyBenchmark), AFO, HERIDAL — please cite the original dataset papers when using them.
+This repository is based on [Ultralytics YOLO26](https://github.com/ultralytics/ultralytics) v8.4.80 and inherits the [AGPL-3.0 license](LICENSE). Please cite the original TinyPerson, HERIDAL, and AFO dataset papers when using those datasets.
