@@ -8,7 +8,9 @@
 [![Ultralytics](https://img.shields.io/badge/Ultralytics-8.4.80-5F5F5F)](https://github.com/ultralytics/ultralytics)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-5F5F5F)](LICENSE)
 
-Xiangqing Zhang<sup>*</sup>, Yalong Zhang, Zhiyi Zhang, Chenyi Wang, and Zhanhai Yang
+Xiangqing Zhang<sup>1,2,*</sup>, Yalong Zhang<sup>3</sup>, Zhiyi Zhang<sup>2</sup>, Chenyi Wang<sup>2</sup>, and Zhanhai Yang<sup>2</sup>
+
+<sup>1</sup>Northwestern Polytechnical University &nbsp; <sup>2</sup>Yan'an University &nbsp; <sup>3</sup>Yangling Yuanshangyuan Intelligent Technology Co., Ltd.
 
 <sup>*</sup>Corresponding author: zxq1991@mail.nwpu.edu.cn
 
@@ -267,5 +269,7 @@ pytest -q tests/test_cdg_math.py tests/test_cdg_gradflow.py
 ```
 
 ## Acknowledgement and license
+
+This work was supported by the National Natural Science Foundation of China (62601652), the Postdoctoral Fellowship Program (Grade C) of the China Postdoctoral Science Foundation (GZC20260308), the Natural Science Basic Research Program of Shaanxi Province (2023JC-YBQN-923), and the Science and Technology Program of Yan'an (2025-GYGG-004).
 
 This code is built on [Ultralytics YOLO26](https://github.com/ultralytics/ultralytics) v8.4.80 and follows the [AGPL-3.0 license](LICENSE). Please also cite the TinyPerson, HERIDAL, and AFO dataset papers when using these datasets.
