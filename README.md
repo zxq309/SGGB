@@ -10,7 +10,7 @@
 
 Xiangqing Zhang<sup>1,2,*</sup>, Yalong Zhang<sup>3</sup>, Zhiyi Zhang<sup>2</sup>, Chenyi Wang<sup>2</sup>, and Zhanhai Yang<sup>2</sup>
 
-<sup>1</sup>Northwestern Polytechnical University &nbsp; <sup>2</sup>Yan'an University &nbsp; <sup>3</sup>Yangling Yuanshangyuan Intelligent Technology Co., Ltd.
+<sup>1</sup>Northwestern Polytechnical University &nbsp; <sup>2</sup>College of Mathematics and Computer Science, Yan'an University &nbsp; <sup>3</sup>Yangling Yuanshangyuan Intelligent Technology Co., Ltd.
 
 <sup>*</sup>Corresponding author: zxq1991@mail.nwpu.edu.cn
 
