@@ -57,6 +57,6 @@ python gradflow_probe.py \
 - Three seeds for key configurations
 - No added parameters or inference cost
 - Largest official height-bin gain: +0.020 AP50 on Tiny1 (`h < 10 px`)
-- Maximum reported variance reduction: 58%
+- Seed-to-seed SD at 1920 px: 0.011 -> 0.005 (55% lower)
 
-The paper also reports limitations: a small AP regression on large objects and shared failures on bright scree and sun-glitter water. These results are retained in the README rather than omitted.
+The paper also reports limitations: a 0.039 drop in COCO-style AP_L and shared failures on bright rocks and sun glare on water.
