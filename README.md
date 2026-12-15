@@ -2,13 +2,15 @@
 
 # SGGB: Scale-Gated Gradient Bridging for Tiny Person Detection in Aerial Imagery
 
-[![Status](https://img.shields.io/badge/Status-Under%20review%20(IEEE%20TGRS)-0072B2)](#citation)
+[![Status](https://img.shields.io/badge/Status-Under%20review%20(Chinese%20Journal%20of%20Aeronautics)-0072B2)](#citation)
 [![Python](https://img.shields.io/badge/Python-3.11-5F5F5F)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4.0-5F5F5F)](https://pytorch.org/)
 [![Ultralytics](https://img.shields.io/badge/Ultralytics-8.4.80-5F5F5F)](https://github.com/ultralytics/ultralytics)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-5F5F5F)](LICENSE)
 
-Xiangqing Zhang, Yan Feng, Shun Zhang, Nan Wang, Guohua Lu, and Shaohui Mei
+Xiangqing Zhang<sup>*</sup>, Yalong Zhang, Zhiyi Zhang, Chenyi Wang, and Zhanhai Yang
+
+<sup>*</sup>Corresponding author: zxq1991@mail.nwpu.edu.cn
 
 <img src="assets/teaser.png" width="100%" alt="Tiny-person scene, P3 gradient change, and AP50 gain by object height"/>
 
@@ -257,8 +259,8 @@ pytest -q tests/test_cdg_math.py tests/test_cdg_gradflow.py
 ```bibtex
 @article{zhang2026sggb,
   title   = {Scale-Gated Gradient Bridging for Tiny Person Detection in Aerial Imagery},
-  author  = {Zhang, Xiangqing and Feng, Yan and Zhang, Shun and Wang, Nan and Lu, Guohua and Mei, Shaohui},
-  journal = {IEEE Transactions on Geoscience and Remote Sensing},
+  author  = {Zhang, Xiangqing and Zhang, Yalong and Zhang, Zhiyi and Wang, Chenyi and Yang, Zhanhai},
+  journal = {Chinese Journal of Aeronautics},
   year    = {2026},
   note    = {under review}
 }
