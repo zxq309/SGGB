@@ -144,7 +144,7 @@ The largest spatial change appears on the stride-8 P3 map, which matches the Tin
 <summary><b>Training curves and precision-recall curves</b></summary>
 <br>
 <p align="center">
-  <img src="assets/convergence.png" width="55%" alt="Validation mAP50 curves at 1280 px"/>
+  <img src="assets/convergence.png" width="100%" alt="Validation mAP50 full trajectory and late-stage convergence at 1280 px"/>
 </p>
 <p align="center">
   <img src="assets/pr_f1_curves.png" width="100%" alt="Precision-recall curves on three datasets"/>
